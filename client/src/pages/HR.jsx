@@ -4,19 +4,19 @@ import { useAuth } from '../auth';
 import { Empty, Kpis, Ring, STAGES, cls, fd, fdate, toast } from '../ui';
 
 const NAV_ITEMS = [
-  { group: 'Overview', id: 'dashboard', label: 'HR Dashboard', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
+  { group: 'Overview', id: 'dashboard', label: 'HR Dashboard', empLabel: 'My Portal', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
   { group: 'Talent & Hiring', id: 'recruitment', label: 'Recruitment Positions', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'screening', label: 'AI CV Screening', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'candidates', label: 'Candidate Pipeline', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'interviews', label: 'Interview Management', roles: ['super_admin', 'hr', 'recruiter'] },
-  { group: 'Workforce Ops', id: 'employees', label: 'Employee Directory', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Workforce Ops', id: 'attendance', label: 'Attendance Tracking', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Workforce Ops', id: 'leaves', label: 'Leave Management', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Automation & AI', id: 'documents', label: 'Document Automation', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Automation & AI', id: 'notifications', label: 'Notification Center', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
-  { group: 'Automation & AI', id: 'assistant', label: 'AI HR Assistant', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
+  { group: 'Workforce Ops', id: 'employees', label: 'Employee Directory', empLabel: 'My Employment Record', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Workforce Ops', id: 'attendance', label: 'Attendance Tracking', empLabel: 'My Attendance', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Workforce Ops', id: 'leaves', label: 'Leave Management', empLabel: 'My Leaves', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Automation & AI', id: 'documents', label: 'Document Automation', empLabel: 'My Documents', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Automation & AI', id: 'notifications', label: 'Notification Center', empLabel: 'Notifications', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
+  { group: 'Automation & AI', id: 'assistant', label: 'AI HR Assistant', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Governance', id: 'reports', label: 'Reports & Analytics', roles: ['super_admin', 'hr', 'recruiter'] },
-  { group: 'Governance', id: 'settings', label: 'Settings & Security', roles: ['super_admin', 'hr', 'employee'] }
+  { group: 'Governance', id: 'settings', label: 'Settings & Security', empLabel: 'Account & Password', roles: ['super_admin', 'hr', 'employee'] }
 ];
 
 export default function HR() {
@@ -161,7 +161,7 @@ export default function HR() {
                   className={'sb-btn' + (tab === item.id ? ' on' : '')}
                   onClick={() => setTab(item.id)}
                 >
-                  <span>{item.label}</span>
+                  <span>{user.role === 'employee' && item.empLabel ? item.empLabel : item.label}</span>
                   {item.id === 'notifications' && unreadCount > 0 && <span className="pill">{unreadCount}</span>}
                 </button>
               ))}
@@ -171,7 +171,66 @@ export default function HR() {
       </aside>
 
       <div className="workspace">
-        {tab === 'dashboard' && dash && (
+                {tab === 'dashboard' && dash && user.role === 'employee' && (
+          <>
+            <div className="ph">
+              <div>
+                <h1>Welcome back, {user.name}</h1>
+                <p className="mut">
+                  {user.company || 'HireFlow'} Employee Self-Service Portal
+                  {dash.employeeProfile?.employeeCode ? ` · ID: ${dash.employeeProfile.employeeCode}` : ''}
+                  {dash.employeeProfile?.department ? ` · ${dash.employeeProfile.department}` : ''}
+                  {dash.employeeProfile?.position ? ` (${dash.employeeProfile.position})` : ''}
+                </p>
+              </div>
+              <div className="row">
+                <button className="p" onClick={() => setTab('attendance')}>Daily Check-In / Out</button>
+                <button onClick={() => setTab('leaves')}>Request Leave</button>
+              </div>
+            </div>
+
+            <Kpis items={[
+              ["Today's Status", dash.todayRecord?.status || 'Not Checked In', dash.todayRecord?.checkIn ? `In: ${new Date(dash.todayRecord.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Mark attendance in My Attendance'],
+              ['Days Present', dash.kpis?.presentDays ?? 0, `${dash.kpis?.lateDays ?? 0} Late arrivals`],
+              ['Approved Leaves', dash.kpis?.approvedLeaves ?? 0, 'Total approved days'],
+              ['Pending Leaves', dash.kpis?.pendingLeaves ?? 0, 'Awaiting HR review'],
+              ['My Documents', docs.length, 'Letters & certificates']
+            ]} />
+
+            <div className="grid2">
+              <section>
+                <h3>My Employment Profile</h3>
+                {dash.employeeProfile ? (
+                  <div className="mail">
+                    <div><b>Employee ID:</b> {dash.employeeProfile.employeeCode}</div>
+                    <div><b>Department:</b> {dash.employeeProfile.department}</div>
+                    <div><b>Designation:</b> {dash.employeeProfile.position}</div>
+                    <div><b>Status:</b> <span className={'badge-pill ' + cls(dash.employeeProfile.status)}>{dash.employeeProfile.status}</span></div>
+                    <div><b>Joined:</b> {fdate(dash.employeeProfile.joiningDate)}</div>
+                  </div>
+                ) : (
+                  <p className="mut">Your account is linked to {user.company}. Update your details in Account & Password.</p>
+                )}
+                <div className="row" style={{ marginTop: '.75rem' }}>
+                  <button onClick={() => setTab('documents')}>View My Documents</button>
+                  <button onClick={() => setTab('settings')}>Edit Profile</button>
+                </div>
+              </section>
+
+              <section>
+                <h3>Recent Notifications</h3>
+                {dash.notifications?.length ? dash.notifications.slice(0, 6).map(n => (
+                  <div className="mail" key={n._id}>
+                    <b>{n.title}</b> <span className="pill">{n.category}</span>
+                    <div className="mut">{n.message}</div>
+                  </div>
+                )) : <p className="mut">No personal notifications yet.</p>}
+              </section>
+            </div>
+          </>
+        )}
+
+        {tab === 'dashboard' && dash && isStaff && (
           <>
             <div className="ph">
               <div>

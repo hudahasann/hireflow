@@ -17,6 +17,27 @@ const nextEmpCode = async () => {
 router.get('/dashboard', auth, ah(async (req, res) => {
   const today = todayStr();
   const co = req.user.company;
+  if (req.user.role === 'employee') {
+    const me = await Employee.findOne({ company: co, $or: [{ user: req.user._id }, { email: req.user.email }] });
+    const myAtt = me ? await Attendance.find({ company: co, employee: me._id }).sort('-date') : [];
+    const myLeaves = me ? await Leave.find({ company: co, employee: me._id }).sort('-createdAt') : [];
+    const todayRec = myAtt.find(a => a.date === today) || null;
+    const notifications = await Notification.find({
+      company: co,
+      $or: [{ user: req.user._id }, { recipientEmail: req.user.email }, { roleTarget: 'employee' }]
+    }).sort('-createdAt').limit(10);
+    return res.json({
+      employeeProfile: me,
+      todayRecord: todayRec,
+      kpis: {
+        presentDays: myAtt.filter(a => ['Present', 'Late'].includes(a.status)).length,
+        lateDays: myAtt.filter(a => a.status === 'Late').length,
+        approvedLeaves: myLeaves.filter(l => l.status === 'Approved').length,
+        pendingLeaves: myLeaves.filter(l => l.status === 'Pending').length
+      },
+      notifications
+    });
+  }
   const coJobIds = await Job.find({ company: co }).distinct('_id');
   const [
     totalEmployees, activeEmployees, totalCandidates, activeJobs,

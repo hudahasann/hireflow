@@ -4,19 +4,19 @@ import { useAuth } from '../auth';
 import { Empty, Kpis, Ring, STAGES, cls, fd, fdate, toast } from '../ui';
 
 const NAV_ITEMS = [
-  { group: 'Overview', id: 'dashboard', label: 'HR Dashboard', empLabel: 'My Portal', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
+  { group: 'Overview', id: 'dashboard', label: 'HR Dashboard', empLabel: 'Dashboard', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
   { group: 'Talent & Hiring', id: 'recruitment', label: 'Recruitment Positions', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'screening', label: 'AI CV Screening', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'candidates', label: 'Candidate Pipeline', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Talent & Hiring', id: 'interviews', label: 'Interview Management', roles: ['super_admin', 'hr', 'recruiter'] },
-  { group: 'Workforce Ops', id: 'employees', label: 'Employee Directory', empLabel: 'My Employment Record', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Workforce Ops', id: 'attendance', label: 'Attendance Tracking', empLabel: 'My Attendance', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Workforce Ops', id: 'leaves', label: 'Leave Management', empLabel: 'My Leaves', roles: ['super_admin', 'hr', 'employee'] },
-  { group: 'Automation & AI', id: 'documents', label: 'Document Automation', empLabel: 'My Documents', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Workforce Ops', id: 'employees', label: 'Employee Directory', empLabel: 'Profile', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Workforce Ops', id: 'attendance', label: 'Attendance Tracking', empLabel: 'Attendance', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Workforce Ops', id: 'leaves', label: 'Leave Management', empLabel: 'Leaves', roles: ['super_admin', 'hr', 'employee'] },
+  { group: 'Automation & AI', id: 'documents', label: 'Document Automation', empLabel: 'Documents', roles: ['super_admin', 'hr', 'employee'] },
   { group: 'Automation & AI', id: 'notifications', label: 'Notification Center', empLabel: 'Notifications', roles: ['super_admin', 'hr', 'recruiter', 'employee'] },
   { group: 'Automation & AI', id: 'assistant', label: 'AI HR Assistant', roles: ['super_admin', 'hr', 'recruiter'] },
   { group: 'Governance', id: 'reports', label: 'Reports & Analytics', roles: ['super_admin', 'hr', 'recruiter'] },
-  { group: 'Governance', id: 'settings', label: 'Settings & Security', empLabel: 'Account & Password', roles: ['super_admin', 'hr', 'employee'] }
+  { group: 'Governance', id: 'settings', label: 'Settings & Security', empLabel: 'Account & Security', roles: ['super_admin', 'hr', 'employee'] }
 ];
 
 export default function HR() {

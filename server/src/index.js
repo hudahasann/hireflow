@@ -1,3 +1,5 @@
+process.on('uncaughtException', err => console.error('Prevented crash (uncaughtException):', err.message));
+process.on('unhandledRejection', err => console.error('Prevented crash (unhandledRejection):', err?.message || err));
 require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 require('dotenv').config();
 const express = require('express');

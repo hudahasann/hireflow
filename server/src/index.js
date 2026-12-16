@@ -34,7 +34,7 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.message || 'Server error' });
 });
 
-mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 15000, family: 4 })
   .then(() => {
     startReminders();
     app.listen(PORT, () => console.log('HireFlow API running on http://localhost:' + PORT));
